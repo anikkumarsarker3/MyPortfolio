@@ -18,6 +18,9 @@ const AdminLogin = () => {
     username: import.meta.env.VITE_ADMIN_EMAIL,
     password: import.meta.env.VITE_ADMIN_PASSWORD
   };
+  const ADMIN_TOKEN = String(import.meta.env.VITE_ADMIN_TOKEN || 'dev-token-123')
+    .trim()
+    .replace(/^['"]|['"]$/g, '');
 
   const handleChange = (e) => {
     setFormData({
@@ -38,11 +41,7 @@ const AdminLogin = () => {
     if (formData.username === ADMIN_CREDENTIALS.username &&
       formData.password === ADMIN_CREDENTIALS.password) {
 
-      // Generate token and set expiry (24 hours)
-      const token = btoa(JSON.stringify({
-        username: formData.username,
-        timestamp: new Date().getTime()
-      }));
+      const token = ADMIN_TOKEN;
 
       const expiry = new Date().getTime() + (24 * 60 * 60 * 1000); // 24 hours
 

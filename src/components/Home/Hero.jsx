@@ -1,40 +1,55 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Download, Code, Database, Palette, Rocket, Send, User, Bot } from 'lucide-react';
-import Groq from 'groq-sdk';
+import React, { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import {
+  Download,
+  Code,
+  Database,
+  Palette,
+  Rocket,
+  Send,
+  User,
+  Bot,
+} from "lucide-react";
+import Groq from "groq-sdk";
 
 const Hero = () => {
-  const [displayText, setDisplayText] = useState('');
+  const [displayText, setDisplayText] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentRole, setCurrentRole] = useState(0);
   const [chatMessages, setChatMessages] = useState([]);
-  const [userInput, setUserInput] = useState('');
+  const [userInput, setUserInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [typingMessage, setTypingMessage] = useState('');
+  const [typingMessage, setTypingMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
   const chatEndRef = useRef(null);
   const chatContainerRef = useRef(null);
   const heroRef = useRef(null);
 
-  const roles = [
-    "MERN Stack Developer",
-    "Next.js Developer",
-  ];
+  const roles = ["MERN Stack Developer", "Next.js Developer"];
 
   const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
 
   // Initialize Groq client
   const groq = new Groq({
     apiKey: GROQ_API_KEY,
-    dangerouslyAllowBrowser: true
+    dangerouslyAllowBrowser: true,
   });
 
   // Your information for the AI
   const developerInfo = {
     name: "Anik Kumar",
     role: "MERN Stack Developer",
-    skills: ["React.js", "Next.js", "Node.js", "MongoDB", "Express.js", "Tanstack Query", "TypeScript", "Tailwind CSS"],
+    skills: [
+      "React.js",
+      "Next.js",
+      "Node.js",
+      "MongoDB",
+      "Express.js",
+      "Tanstack Query",
+      "TypeScript",
+      "Tailwind CSS",
+    ],
     experience: "2+ years",
     education: "BSc in Computer Science and Enginnering (GSTU)",
     location: "Bangladesh",
@@ -44,19 +59,23 @@ const Hero = () => {
     achievements: [
       {
         name: "Programming Hero Certificate",
-        description: "Completed comprehensive web development course with excellent performance",
+        description:
+          "Completed comprehensive web development course with excellent performance",
         certificateLink: "",
-        platform: "Programming Hero"
+        platform: "Programming Hero",
       },
       {
         name: "NSDA Certificate",
-        description: "Achieved certification in software development and algorithms",
-        certificateLink: "https://drive.google.com/file/d/1pOIytWLfQ7KZLyiXvhNYGexRU9GHNz8V/view?usp=drive_link",
-        platform: "NSDA"
+        description:
+          "Achieved certification in software development and algorithms",
+        certificateLink:
+          "https://drive.google.com/file/d/1pOIytWLfQ7KZLyiXvhNYGexRU9GHNz8V/view?usp=drive_link",
+        platform: "NSDA",
       },
       {
         name: "Recommendation Letter",
-        description: "Strong recommendation letter from Programming Hero recognizing outstanding performance, dedication, and technical skills",
+        description:
+          "Strong recommendation letter from Programming Hero recognizing outstanding performance, dedication, and technical skills",
         certificateLink: "",
         platform: "Programming Hero",
         type: "Recommendation Letter",
@@ -68,45 +87,58 @@ const Hero = () => {
             "Exceptional problem-solving skills",
             "Strong dedication and commitment",
             "Excellent technical capabilities",
-            "Great potential for software development career"
-          ]
-        }
-      }
+            "Great potential for software development career",
+          ],
+        },
+      },
     ],
     projects: [
       {
         name: "Mighty Striker",
-        description: "A comprehensive cricket platform built with Next.js featuring live scores, player statistics, team management, and real-time updates",
-        technologies: ["Next.js", "React", "Tailwind CSS", "JavaScript", "Vercel"],
+        description:
+          "A comprehensive cricket platform built with Next.js featuring live scores, player statistics, team management, and real-time updates",
+        technologies: [
+          "Next.js",
+          "React",
+          "Tailwind CSS",
+          "JavaScript",
+          "Vercel",
+        ],
         features: [
           "Live match scores and updates",
           "Player and team statistics",
           "Responsive design",
           "Fast performance optimized with Next.js",
-          "Modern UI with Tailwind CSS"
+          "Modern UI with Tailwind CSS",
         ],
         liveLink: "https://mighty-strikers.vercel.app/",
         githubLink: "https://github.com/sharifulislamudoy/mighty-strikers",
-        detailsLink: "https://shariful-islam-udoy.vercel.app/projects/mighty-strikers",
-        status: "Completed"
+        detailsLink:
+          "https://shariful-islam-udoy.vercel.app/projects/mighty-strikers",
+        status: "Completed",
       },
       "Cricket Team Representative platform with MERN stack",
       "Real-time match update",
       "Player Ranking",
       "Player dashboard",
-      "Mighty Strikers websites"
+      "Mighty Strikers websites",
     ],
     languages: ["JavaScript", "TypeScript", "Python", "Java"],
     tools: ["Git", "Docker", "VS Code", "Postman", "Figma"],
     availability: "Available for freelance projects",
-    hobbies: ["Coding", "Learning new technologies", "Open source contributions", "Football"],
+    hobbies: [
+      "Coding",
+      "Learning new technologies",
+      "Open source contributions",
+      "Football",
+    ],
     social: {
       github: "https://github.com/anikkumarsarker3/",
       linkedin: "https://www.linkedin.com/in/anik-kumar-sarker/",
       portfolio: "",
       facebook: "https://www.facebook.com/anikkumarsarker3/",
-      fiverr: "https://www.fiverr.com/web_express"
-    }
+      fiverr: "https://www.fiverr.com/web_express",
+    },
   };
 
   // Improved function to render text with clickable links and emails
@@ -120,7 +152,9 @@ const Hero = () => {
     const recommendationRegex = /(RECOMMENDATION_LINK)/g;
 
     // Split by both URLs and emails while preserving the delimiters
-    const parts = text.split(/(https?:\/\/[^\s]+[^\s.,)])(?=\s|$|[,.)])|([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)|(CERTIFICATE_LINK_[A-Z_]+)|(RECOMMENDATION_LINK)/gi);
+    const parts = text.split(
+      /(https?:\/\/[^\s]+[^\s.,)])(?=\s|$|[,.)])|([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)|(CERTIFICATE_LINK_[A-Z_]+)|(RECOMMENDATION_LINK)/gi,
+    );
 
     return parts.map((part, index) => {
       if (!part) return null;
@@ -129,15 +163,17 @@ const Hero = () => {
       if (part.match(urlRegex)) {
         const url = part.trim();
         // Extract platform name from URL for better display
-        let platformName = 'Link';
-        if (url.includes('github.com')) platformName = 'GitHub';
-        else if (url.includes('linkedin.com')) platformName = 'LinkedIn';
-        else if (url.includes('facebook.com')) platformName = 'Facebook';
-        else if (url.includes('fiverr.com')) platformName = 'Fiverr';
-        else if (url.includes('vercel.app') || url.includes('portfolio')) platformName = 'Portfolio';
-        else if (url.includes('wa.me')) platformName = 'WhatsApp';
-        else if (url.includes('mighty-strikers')) platformName = 'Mighty Strikers';
-        else if (url.includes('drive.google.com')) platformName = 'Certificate';
+        let platformName = "Link";
+        if (url.includes("github.com")) platformName = "GitHub";
+        else if (url.includes("linkedin.com")) platformName = "LinkedIn";
+        else if (url.includes("facebook.com")) platformName = "Facebook";
+        else if (url.includes("fiverr.com")) platformName = "Fiverr";
+        else if (url.includes("vercel.app") || url.includes("portfolio"))
+          platformName = "Portfolio";
+        else if (url.includes("wa.me")) platformName = "WhatsApp";
+        else if (url.includes("mighty-strikers"))
+          platformName = "Mighty Strikers";
+        else if (url.includes("drive.google.com")) platformName = "Certificate";
 
         return (
           <a
@@ -167,9 +203,11 @@ const Hero = () => {
       }
       // Check if part is a certificate placeholder
       else if (part.match(certificateRegex)) {
-        const certificateType = part.replace('CERTIFICATE_LINK_', '').toLowerCase();
-        const achievement = developerInfo.achievements.find(a =>
-          a.platform.toLowerCase().replace(' ', '_') === certificateType
+        const certificateType = part
+          .replace("CERTIFICATE_LINK_", "")
+          .toLowerCase();
+        const achievement = developerInfo.achievements.find(
+          (a) => a.platform.toLowerCase().replace(" ", "_") === certificateType,
         );
 
         if (achievement) {
@@ -189,7 +227,9 @@ const Hero = () => {
       }
       // Check if part is a recommendation placeholder
       else if (part.match(recommendationRegex)) {
-        const recommendation = developerInfo.achievements.find(a => a.type === "Recommendation Letter");
+        const recommendation = developerInfo.achievements.find(
+          (a) => a.type === "Recommendation Letter",
+        );
         if (recommendation) {
           return (
             <a
@@ -213,17 +253,18 @@ const Hero = () => {
   // Function to simulate typing effect for bot messages
   const typeMessage = (message, messageId, callback) => {
     setIsTyping(true);
-    setTypingMessage('');
+    setTypingMessage("");
     let index = 0;
 
     const typingInterval = setInterval(() => {
       if (index < message.length) {
-        setTypingMessage(prev => prev + message.charAt(index));
+        setTypingMessage((prev) => prev + message.charAt(index));
         index++;
 
         // Scroll to bottom during typing
         if (chatContainerRef.current) {
-          chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+          chatContainerRef.current.scrollTop =
+            chatContainerRef.current.scrollHeight;
         }
       } else {
         clearInterval(typingInterval);
@@ -252,10 +293,10 @@ const Hero = () => {
             id: initialMessageId,
             text: initialMessage,
             isBot: true,
-            timestamp: new Date()
-          }
+            timestamp: new Date(),
+          },
         ]);
-        setTypingMessage('');
+        setTypingMessage("");
         setHasInitialized(true);
       });
     }, 1000);
@@ -266,7 +307,8 @@ const Hero = () => {
   // Scroll to bottom of chat - ONLY within chat container
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
     }
   }, [chatMessages, typingMessage]);
 
@@ -283,7 +325,7 @@ const Hero = () => {
     } else {
       const timeout = setTimeout(() => {
         setCurrentIndex(0);
-        setDisplayText('');
+        setDisplayText("");
         setCurrentRole((prev) => (prev + 1) % roles.length);
       }, 2000);
       return () => clearTimeout(timeout);
@@ -291,9 +333,9 @@ const Hero = () => {
   }, [currentIndex, currentRole]);
 
   const downloadResume = () => {
-    const link = document.createElement('a');
-    link.href = '/resume.pdf';
-    link.download = 'Anik_Kumar_Resume.pdf';
+    const link = document.createElement("a");
+    link.href = "/resume.pdf";
+    link.download = "Anik_Kumar_Resume.pdf";
     link.click();
   };
 
@@ -304,11 +346,11 @@ const Hero = () => {
       id: Date.now(),
       text: userInput,
       isBot: false,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
 
-    setChatMessages(prev => [...prev, userMessage]);
-    setUserInput('');
+    setChatMessages((prev) => [...prev, userMessage]);
+    setUserInput("");
     setIsLoading(true);
 
     try {
@@ -320,7 +362,7 @@ const Hero = () => {
       Here is Anik's information:
       - Name: ${developerInfo.name}
       - Role: ${developerInfo.role}
-      - Skills: ${developerInfo.skills.join(', ')}
+      - Skills: ${developerInfo.skills.join(", ")}
       - Experience: ${developerInfo.experience}
       - Education: ${developerInfo.education}
       - Location: ${developerInfo.location}
@@ -329,35 +371,42 @@ const Hero = () => {
       - WhatsApp: ${developerInfo.whatsapp}
       
       ACHIEVEMENTS & CERTIFICATIONS:
-      ${developerInfo.achievements.map(achievement => {
-        if (achievement.type === "Recommendation Letter") {
-          return `- RECOMMENDATION LETTER: ${achievement.description}
+      ${developerInfo.achievements
+        .map((achievement) => {
+          if (achievement.type === "Recommendation Letter") {
+            return `- RECOMMENDATION LETTER: ${achievement.description}
           Issuer: ${achievement.details.issuer}
           Date: ${achievement.details.date}
-          Highlights: ${achievement.details.highlights.join(', ')}
+          Highlights: ${achievement.details.highlights.join(", ")}
           Link: RECOMMENDATION_LINK`;
-        }
-        return `- ${achievement.platform}: ${achievement.description} - CERTIFICATE_LINK_${achievement.platform.toUpperCase().replace(' ', '_')}`;
-      }).join('\n')}
+          }
+          return `- ${achievement.platform}: ${achievement.description} - CERTIFICATE_LINK_${achievement.platform.toUpperCase().replace(" ", "_")}`;
+        })
+        .join("\n")}
 
       PROJECTS (Pay special attention to Mighty Strikers):
-      ${developerInfo.projects.map(project => {
-        if (typeof project === 'object' && project.name === "Mighty Striker") {
-          return `- MIGHTY STRIKERS (Flagship Project): ${project.description}
-          Technologies: ${project.technologies.join(', ')}
-          Features: ${project.features.join(', ')}
+      ${developerInfo.projects
+        .map((project) => {
+          if (
+            typeof project === "object" &&
+            project.name === "Mighty Striker"
+          ) {
+            return `- MIGHTY STRIKERS (Flagship Project): ${project.description}
+          Technologies: ${project.technologies.join(", ")}
+          Features: ${project.features.join(", ")}
           Live Demo: ${project.liveLink}
           GitHub: ${project.githubLink}
           Details: ${project.detailsLink}
           Status: ${project.status}`;
-        }
-        return `- ${project}`;
-      }).join('\n')}
+          }
+          return `- ${project}`;
+        })
+        .join("\n")}
 
-      - Programming Languages: ${developerInfo.languages.join(', ')}
-      - Tools: ${developerInfo.tools.join(', ')}
+      - Programming Languages: ${developerInfo.languages.join(", ")}
+      - Tools: ${developerInfo.tools.join(", ")}
       - Availability: ${developerInfo.availability}
-      - Hobbies: ${developerInfo.hobbies.join(', ')}
+      - Hobbies: ${developerInfo.hobbies.join(", ")}
       - Social Media:
         * GitHub: ${developerInfo.social.github}
         * LinkedIn: ${developerInfo.social.linkedin}
@@ -424,20 +473,22 @@ const Hero = () => {
         messages: [
           {
             role: "system",
-            content: systemPrompt
+            content: systemPrompt,
           },
           {
             role: "user",
-            content: userInput
-          }
+            content: userInput,
+          },
         ],
         model: "llama-3.1-8b-instant",
         temperature: 0.7,
         max_tokens: 300,
-        stream: false
+        stream: false,
       });
 
-      const botResponse = completion.choices[0]?.message?.content || "I apologize, but I'm having trouble responding right now. Please check out my resume for more information!";
+      const botResponse =
+        completion.choices[0]?.message?.content ||
+        "I apologize, but I'm having trouble responding right now. Please check out my resume for more information!";
       const botMessageId = Date.now() + 1;
 
       typeMessage(botResponse, botMessageId, () => {
@@ -445,17 +496,17 @@ const Hero = () => {
           id: botMessageId,
           text: botResponse,
           isBot: true,
-          timestamp: new Date()
+          timestamp: new Date(),
         };
-        setChatMessages(prev => [...prev, botMessage]);
-        setTypingMessage('');
+        setChatMessages((prev) => [...prev, botMessage]);
+        setTypingMessage("");
         setIsLoading(false);
       });
-
     } catch (error) {
-      console.error('Error calling Groq API:', error);
+      console.error("Error calling Groq API:", error);
 
-      const errorResponse = "I'm sorry, I'm having trouble connecting right now. Please try again later or check out my resume for more information!";
+      const errorResponse =
+        "I'm sorry, I'm having trouble connecting right now. Please try again later or check out my resume for more information!";
       const errorMessageId = Date.now() + 1;
 
       typeMessage(errorResponse, errorMessageId, () => {
@@ -463,17 +514,17 @@ const Hero = () => {
           id: errorMessageId,
           text: errorResponse,
           isBot: true,
-          timestamp: new Date()
+          timestamp: new Date(),
         };
-        setChatMessages(prev => [...prev, errorMessage]);
-        setTypingMessage('');
+        setChatMessages((prev) => [...prev, errorMessage]);
+        setTypingMessage("");
         setIsLoading(false);
       });
     }
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
@@ -504,7 +555,7 @@ const Hero = () => {
       transition={{ duration: 1 }}
       className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 py-20"
     >
-      <div className='flex flex-col lg:flex-row items-center w-11/12 mx-auto lg:px-13'>
+      <div className="flex flex-col lg:flex-row items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Left Side - Content */}
         <motion.div
           initial={{ opacity: 0, x: -50 }}
@@ -539,7 +590,11 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.8 }}
             className="text-lg md:text-xl text-gray-400 mb-8 leading-relaxed max-w-2xl"
           >
-            Passionate about building innovative web solutions using modern technologies. I specialize in MongoDB, Express.js, React.js, Node.js, and Next.js to develop scalable and high-performance applications. I am a graduate in Computer Science and Engineering from Gopalganj Science and Technology University (GSTU).
+            Passionate about building innovative web solutions using modern
+            technologies. I specialize in MongoDB, Express.js, React.js,
+            Node.js, and Next.js to develop scalable and high-performance
+            applications. I am a graduate in Computer Science and Engineering
+            from Gopalganj Science and Technology University (GSTU).
           </motion.p>
 
           <motion.button
@@ -548,7 +603,7 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 1 }}
             whileHover={{
               scale: 1.05,
-              boxShadow: '0 0 30px rgba(59, 130, 246, 0.3)',
+              boxShadow: "0 0 30px rgba(59, 130, 246, 0.3)",
             }}
             whileTap={{ scale: 0.95 }}
             onClick={downloadResume}
@@ -575,7 +630,6 @@ const Hero = () => {
               </motion.div>
             ))}
           </motion.div>
-
         </motion.div>
 
         {/* Right Side - Chatbot */}
@@ -585,14 +639,16 @@ const Hero = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="lg:w-1/2 w-full max-w-2xl"
         >
-          <div className="bg-gray-900 rounded-lg overflow-hidden shadow-2xl border border-gray-700 h-[500px] flex flex-col">
+          <div className="bg-gray-900 rounded-lg overflow-hidden shadow-2xl border border-gray-700 h-[420px] sm:h-[500px] flex flex-col">
             {/* Chat Header */}
             <div className="bg-gray-800 px-4 py-3 flex items-center gap-3 border-b border-gray-700">
               <div className="w-3 h-3 bg-red-500 rounded-full"></div>
               <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
               <div className="w-3 h-3 bg-green-500 rounded-full"></div>
               <Bot className="text-green-400" size={20} />
-              <div className="text-gray-200 text-sm font-semibold">Anik's AI Assistant</div>
+              <div className="text-gray-200 text-sm font-semibold">
+                Anik's AI Assistant
+              </div>
               <div className="ml-auto text-xs text-gray-400">Online</div>
             </div>
 
@@ -612,22 +668,36 @@ const Hero = () => {
                   key={message.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`flex gap-3 ${message.isBot ? '' : 'flex-row-reverse'}`}
+                  className={`flex gap-3 ${message.isBot ? "" : "flex-row-reverse"}`}
                 >
-                  <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${message.isBot ? 'bg-green-500' : 'bg-blue-500'
-                    }`}>
+                  <div
+                    className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                      message.isBot ? "bg-green-500" : "bg-blue-500"
+                    }`}
+                  >
                     {message.isBot ? <Bot size={16} /> : <User size={16} />}
                   </div>
-                  <div className={`max-w-[80%] rounded-lg p-3 ${message.isBot
-                    ? 'bg-gray-800 text-gray-200 rounded-tl-none'
-                    : 'bg-blue-600 text-white rounded-tr-none'
-                    }`}>
+                  <div
+                    className={`max-w-[80%] rounded-lg p-3 ${
+                      message.isBot
+                        ? "bg-gray-800 text-gray-200 rounded-tl-none"
+                        : "bg-blue-600 text-white rounded-tr-none"
+                    }`}
+                  >
                     <p className="text-sm leading-relaxed">
-                      {message.isBot ? renderTextWithEmailAndLinks(message.text) : message.text}
+                      {message.isBot
+                        ? renderTextWithEmailAndLinks(message.text)
+                        : message.text}
                     </p>
-                    <div className={`text-xs mt-1 ${message.isBot ? 'text-gray-400' : 'text-blue-200'
-                      }`}>
-                      {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    <div
+                      className={`text-xs mt-1 ${
+                        message.isBot ? "text-gray-400" : "text-blue-200"
+                      }`}
+                    >
+                      {message.timestamp.toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </div>
                   </div>
                 </motion.div>
@@ -661,8 +731,14 @@ const Hero = () => {
                   <div className="bg-gray-800 rounded-lg rounded-tl-none p-3">
                     <div className="flex gap-1">
                       <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      <div
+                        className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                        style={{ animationDelay: "0.1s" }}
+                      ></div>
+                      <div
+                        className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                        style={{ animationDelay: "0.2s" }}
+                      ></div>
                     </div>
                   </div>
                 </div>
@@ -674,7 +750,9 @@ const Hero = () => {
             {/* Quick Questions */}
             {chatMessages.length <= 2 && !isTyping && (
               <div className="px-4 py-2 border-t border-gray-800">
-                <div className="text-xs text-gray-400 mb-2">Quick questions:</div>
+                <div className="text-xs text-gray-400 mb-2">
+                  Quick questions:
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {quickQuestions.map((question, index) => (
                     <button
