@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router';
 import { Eye, EyeOff, Mail, Lock, Code2, AlertCircle } from 'lucide-react';
+import { API_BASE } from '../components/utils/api';
 
 const AdminLogin = () => {
   const [formData, setFormData] = useState({
@@ -13,14 +14,6 @@ const AdminLogin = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-
-  const ADMIN_CREDENTIALS = {
-    username: import.meta.env.VITE_ADMIN_EMAIL,
-    password: import.meta.env.VITE_ADMIN_PASSWORD
-  };
-  const ADMIN_TOKEN = String(import.meta.env.VITE_ADMIN_TOKEN || 'dev-token-123')
-    .trim()
-    .replace(/^['"]|['"]$/g, '');
 
   const handleChange = (e) => {
     setFormData({
@@ -35,25 +28,32 @@ const AdminLogin = () => {
     setIsLoading(true);
     setError('');
 
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const response = await fetch(`${API_BASE}/api/admin/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: formData.username,
+          password: formData.password,
+        }),
+      });
 
-    if (formData.username === ADMIN_CREDENTIALS.username &&
-      formData.password === ADMIN_CREDENTIALS.password) {
-
-      const token = ADMIN_TOKEN;
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.status || !data?.token) {
+        throw new Error(data?.message || 'Invalid username or password');
+      }
 
       const expiry = new Date().getTime() + (24 * 60 * 60 * 1000); // 24 hours
-
-      localStorage.setItem('adminToken', token);
+      localStorage.setItem('adminToken', String(data.token));
       localStorage.setItem('adminTokenExpiry', expiry.toString());
-
       navigate('/dashboard');
-    } else {
-      setError('Invalid username or password');
+    } catch (err) {
+      setError(err.message || 'Login failed');
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   };
 
   const containerVariants = {
@@ -98,7 +98,7 @@ const AdminLogin = () => {
               <Code2 className="text-white" size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl font-bold text-white">Shariful Islam</h1>
+              <h1 className="text-2xl font-bold text-white">Anik Kumar</h1>
               <p className="text-cyan-400 text-sm">Admin Panel</p>
             </div>
           </motion.div>

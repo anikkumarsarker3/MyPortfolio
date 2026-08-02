@@ -1,4 +1,18 @@
-# React + Vite
+# Portfolio frontend
+
+## Messaging configuration
+
+The contact form and floating chat both use `VITE_API_BASE_URL` and are saved in
+the same admin conversation inbox. Set it to the backend origin, for example:
+
+```env
+VITE_API_BASE_URL=https://api.example.com
+```
+
+For instant Socket.IO delivery, deploy `anik-p-backend` on a persistent Node.js
+host and set `VITE_SOCKET_URL` to that host. The chat and dashboard also poll
+the API automatically, so messages still refresh when a serverless host cannot
+keep WebSocket connections open.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

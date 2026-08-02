@@ -9,9 +9,9 @@ export const useAdminAuth = () => {
       .replace(/^['"]|['"]$/g, "");
   };
   const getAdminToken = () => {
-    const fromEnv = normalizeToken(envAdminToken);
     const fromStorage = normalizeToken(localStorage.getItem("adminToken"));
-    return fromEnv || fromStorage || "dev-token-123";
+    const fromEnv = normalizeToken(envAdminToken);
+    return fromStorage || fromEnv || "dev-token-123";
   };
   const handleLogout = () => {
     localStorage.removeItem("adminToken");

@@ -12,8 +12,7 @@ export const router = createBrowserRouter([
     path: "/dashboard",
     element: (
       <ProtectedRoute>
-        {" "}
-        <AdminDashboard />{" "}
+        <AdminDashboard />
       </ProtectedRoute>
     ),
   },

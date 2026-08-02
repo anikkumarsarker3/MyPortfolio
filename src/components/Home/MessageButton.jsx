@@ -156,6 +156,11 @@ const MessageButton = () => {
   useEffect(() => {
     const newSocket = io(SOCKET_URL, {
       transports: ["websocket", "polling"],
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+      timeout: 10000,
     });
     setSocket(newSocket);
 
@@ -182,6 +187,7 @@ const MessageButton = () => {
 
     socket.on("message_received", (data) => {
       // console.log('?? Message received:', data);
+      if (data?.conversationId !== conversationId) return;
 
       // Check if this is our own pending message
       if (data.clientMessageId === pendingMessageId) {
@@ -299,6 +305,47 @@ const MessageButton = () => {
       socket.emit("join_conversation", conversationId);
     }
   }, [socket, conversationId, currentView]);
+
+  // Keep the visitor view current if the deployed host does not support a
+  // persistent WebSocket connection (for example, a serverless deployment).
+  useEffect(() => {
+    if (!conversationId || currentView !== "chat") return undefined;
+
+    const refreshMessages = async () => {
+      try {
+        const response = await fetch(
+          `${API_BASE}/api/conversations/${conversationId}/messages`,
+        );
+        if (!response.ok) return;
+        const history = await response.json();
+        const received = history.map((msg) => ({
+          _id: msg._id,
+          text: msg.message,
+          isUser: msg.sender === "visitor",
+          timestamp: new Date(msg.timestamp),
+          clientMessageId: msg.clientMessageId,
+          isPending: false,
+        }));
+        setMessages((current) => {
+          const pending = current.filter((msg) => msg.isPending);
+          const pendingNotOnServer = pending.filter(
+            (pendingMessage) =>
+              !received.some(
+                (savedMessage) =>
+                  savedMessage.clientMessageId === pendingMessage.clientMessageId,
+              ),
+          );
+          return [...received, ...pendingNotOnServer];
+        });
+      } catch {
+        // Socket events remain the preferred fast path; silently retry next cycle.
+      }
+    };
+
+    refreshMessages();
+    const interval = window.setInterval(refreshMessages, 4000);
+    return () => window.clearInterval(interval);
+  }, [conversationId, currentView]);
 
   // Auto-scroll to bottom of messages
   useEffect(() => {
@@ -430,11 +477,7 @@ const MessageButton = () => {
 
   const handleSendMessage = (e) => {
     e.preventDefault();
-    if (!newMessage.trim() || !socket || !conversationId) return;
-    if (!socket.connected) {
-      setError("Chat is disconnected. Please wait and try again.");
-      return;
-    }
+    if (!newMessage.trim() || !conversationId) return;
     const normalizedConversationId = normalizeConversationId(conversationId);
     if (!normalizedConversationId) {
       setError("Invalid conversation. Please start a new chat.");
@@ -466,32 +509,45 @@ const MessageButton = () => {
     setMessages((prev) => [...prev, messageData]);
     setPendingMessageId(clientMessageId);
 
-    // Send message via socket
-    let ackReceived = false;
-    const ackTimeout = setTimeout(() => {
-      if (!ackReceived) {
-        markMessageAsFailed(clientMessageId, "Message timeout. Please retry.");
-      }
-    }, 8000);
-    socket.emit(
-      "send_message",
-      {
-        conversationId: normalizedConversationId,
+    // Send message via HTTP so it works in serverless deployments too.
+    fetch(`${API_BASE}/api/conversations/${normalizedConversationId}/messages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
         message: newMessage,
         sender: "visitor",
-        clientMessageId: clientMessageId,
-      },
-      (ack) => {
-        ackReceived = true;
-        clearTimeout(ackTimeout);
-        if (!ack?.status) {
-          markMessageAsFailed(
-            clientMessageId,
-            ack?.message || "Failed to send message",
-          );
+        clientMessageId,
+      }),
+    })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data?.status || !data?.data) {
+          throw new Error(data?.message || "Failed to send message");
         }
-      },
-    );
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.clientMessageId === clientMessageId
+              ? {
+                  ...data.data,
+                  text: data.data.message,
+                  isUser: true,
+                  isPending: false,
+                  isFailed: false,
+                  timestamp: new Date(data.data.timestamp),
+                }
+              : msg,
+          ),
+        );
+        setPendingMessageId((prev) => (prev === clientMessageId ? null : prev));
+      })
+      .catch((err) => {
+        markMessageAsFailed(
+          clientMessageId,
+          err?.message || "Message timeout. Please retry.",
+        );
+      });
 
     setNewMessage("");
   };

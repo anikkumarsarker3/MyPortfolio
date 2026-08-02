@@ -35,6 +35,14 @@ const MessagesTab = ({ socket, getAdminToken }) => {
   }, []);
 
   useEffect(() => {
+    // Polling fallback for environments where websocket events are unreliable.
+    const interval = setInterval(() => {
+      fetchConversations(true);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     if (!socket) return;
 
     const refreshSelectedConversationIfNeeded = async (conversationId) => {

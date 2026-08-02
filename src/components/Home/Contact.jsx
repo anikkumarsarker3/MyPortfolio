@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import emailjs from "@emailjs/browser";
+import { API_BASE } from "../utils/api";
 import {
   Mail,
   Phone,
@@ -100,21 +100,17 @@ const Contact = () => {
     setSubmitStatus(null);
 
     try {
-      // Replace these with your actual EmailJS credentials
-      const templateParams = {
-        from_name: formData.name,
-        from_email: formData.email,
-        subject: formData.subject,
-        message: formData.message,
-        to_email: "anikk0388@gmail.com",
-      };
-
-      await emailjs.send(
-        "service_9kakb08",
-        "template_jlvarab",
-        templateParams,
-        "zuZo7fy02LzGTazcc",
-      );
+      // Contact-form submissions share the same conversation store as live chat,
+      // so they appear in the admin inbox and trigger its realtime update.
+      const response = await fetch(`${API_BASE}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.status) {
+        throw new Error(result.message || "Failed to send message");
+      }
 
       setSubmitStatus("success");
       setFormData({ name: "", email: "", subject: "", message: "" });
@@ -183,7 +179,7 @@ const Contact = () => {
             </motion.h3>
 
             {/* Contact Links */}
-            {contactLinks.map((link, index) => (
+            {contactLinks.map((link) => (
               <motion.a
                 key={link.platform}
                 href={link.link}

@@ -1,5 +1,6 @@
+const DEFAULT_API_BASE = 'https://anik-p-backend.vercel.app';
 const RAW_API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+  import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE
 ).replace(/\/$/, '');
 
 export const API_BASE = RAW_API_BASE.replace(/\/api(?:\/admin)?$/, '');
@@ -9,6 +10,17 @@ export const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL || API_BASE).replace(
 );
 
 const API_BASE_URL = `${API_BASE}/api/admin`;
+const getAdminHeaders = (token, includeJson = false) => {
+  const normalizedToken = String(token || '').trim();
+  const headers = {
+    'admin-token': normalizedToken,
+    Authorization: `Bearer ${normalizedToken}`,
+  };
+  if (includeJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+  return headers;
+};
 
 const requestJson = async (url, options = {}, fallbackMessage = 'Request failed') => {
   const response = await fetch(url, options);
@@ -26,7 +38,7 @@ export const adminApi = {
   fetchStats: async (token) => {
     return requestJson(
       `${API_BASE_URL}/stats`,
-      { headers: { 'admin-token': token } },
+      { headers: getAdminHeaders(token) },
       'Failed to fetch stats'
     );
   },
@@ -34,7 +46,7 @@ export const adminApi = {
   fetchConversations: async (token) => {
     const data = await requestJson(
       `${API_BASE_URL}/conversations`,
-      { headers: { 'admin-token': token } },
+      { headers: getAdminHeaders(token) },
       'Failed to fetch conversations'
     );
     return data.result || data;
@@ -43,7 +55,7 @@ export const adminApi = {
   fetchConversation: async (token, conversationId) => {
     const data = await requestJson(
       `${API_BASE_URL}/conversations/${conversationId}`,
-      { headers: { 'admin-token': token } },
+      { headers: getAdminHeaders(token) },
       'Failed to fetch conversation'
     );
     return data.result || data;
@@ -54,10 +66,7 @@ export const adminApi = {
       `${API_BASE_URL}/conversations/${conversationId}/mark-read`,
       {
         method: 'PUT',
-        headers: {
-          'admin-token': token,
-          'Content-Type': 'application/json',
-        },
+        headers: getAdminHeaders(token, true),
       },
       'Failed to mark conversation as read'
     );
@@ -68,10 +77,7 @@ export const adminApi = {
       `${API_BASE_URL}/send-reply`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify({ conversationId, message }),
       },
       'Failed to send reply'
@@ -81,7 +87,7 @@ export const adminApi = {
   fetchProjects: async (token) => {
     const data = await requestJson(
       `${API_BASE_URL}/projects`,
-      { headers: { 'admin-token': token } },
+      { headers: getAdminHeaders(token) },
       'Failed to fetch projects'
     );
     return data.result || data;
@@ -92,10 +98,7 @@ export const adminApi = {
       `${API_BASE_URL}/projects`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify(projectData),
       },
       'Failed to create project'
@@ -107,10 +110,7 @@ export const adminApi = {
       `${API_BASE_URL}/projects/${projectId}`,
       {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify(projectData),
       },
       'Failed to update project'
@@ -122,10 +122,7 @@ export const adminApi = {
       `${API_BASE_URL}/projects/${projectId}`,
       {
         method: 'DELETE',
-        headers: {
-          'admin-token': token,
-          'Content-Type': 'application/json',
-        },
+        headers: getAdminHeaders(token, true),
       },
       'Failed to delete project'
     );
@@ -134,7 +131,7 @@ export const adminApi = {
   fetchExperiences: async (token) => {
     const data = await requestJson(
       `${API_BASE_URL}/experiences`,
-      { headers: { 'admin-token': token } },
+      { headers: getAdminHeaders(token) },
       'Failed to fetch experiences'
     );
     return data.result || data;
@@ -145,10 +142,7 @@ export const adminApi = {
       `${API_BASE_URL}/experiences`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify(experienceData),
       },
       'Failed to create experience'
@@ -160,10 +154,7 @@ export const adminApi = {
       `${API_BASE_URL}/experiences/${experienceId}`,
       {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify(experienceData),
       },
       'Failed to update experience'
@@ -175,10 +166,7 @@ export const adminApi = {
       `${API_BASE_URL}/experiences/${experienceId}`,
       {
         method: 'DELETE',
-        headers: {
-          'admin-token': token,
-          'Content-Type': 'application/json',
-        },
+        headers: getAdminHeaders(token, true),
       },
       'Failed to delete experience'
     );
@@ -187,7 +175,7 @@ export const adminApi = {
   fetchAchievements: async (token) => {
     const data = await requestJson(
       `${API_BASE_URL}/achievements`,
-      { headers: { 'admin-token': token } },
+      { headers: getAdminHeaders(token) },
       'Failed to fetch achievements'
     );
     return data.result || data;
@@ -198,10 +186,7 @@ export const adminApi = {
       `${API_BASE_URL}/achievements`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify(achievementData),
       },
       'Failed to create achievement'
@@ -213,10 +198,7 @@ export const adminApi = {
       `${API_BASE_URL}/achievements/${achievementId}`,
       {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'admin-token': token,
-        },
+        headers: getAdminHeaders(token, true),
         body: JSON.stringify(achievementData),
       },
       'Failed to update achievement'
@@ -228,10 +210,7 @@ export const adminApi = {
       `${API_BASE_URL}/achievements/${achievementId}`,
       {
         method: 'DELETE',
-        headers: {
-          'admin-token': token,
-          'Content-Type': 'application/json',
-        },
+        headers: getAdminHeaders(token, true),
       },
       'Failed to delete achievement'
     );
